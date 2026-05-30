@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SK하이닉스 주가 예측 시뮬레이터 | SK Hynix Stock Simulator</title>
+    <meta name="description" content="사용자가 SK하이닉스 의사결정권자 또는 투자자가 되어 HBM 및 메모리 반도체 사이클 속 시나리오를 헤쳐나가는 게임형 시뮬레이터입니다.">
+    <!-- Load Font styles -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header>
+            <div class="logo-section">
+                <div class="logo-icon">H</div>
+                <div class="logo-title">
+                    <h1>SK하이닉스 주가 시뮬레이터</h1>
+                    <span>DRAM/HBM Stock Trader Simulator</span>
+                </div>
+            </div>
+            <div class="header-status">
+                <div class="status-badge" id="stage-counter">
+                    <span>진행:</span> <strong id="badge-stage">1 / 15</strong>
+                </div>
+                <div class="status-badge" id="current-date-badge">
+                    <span>날짜:</span> <strong id="badge-date">2026년 1분기</strong>
+                </div>
+            </div>
+            <div class="header-controls">
+                <button class="btn-icon" id="btn-sound-toggle" title="사운드 켜기/끄기">
+                    <span class="sound-icon">🔇</span>
+                </button>
+                <button class="btn btn-secondary" id="btn-reset">
+                    <span>🔄</span> 처음부터
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Dashboard Grid -->
+        <main class="dashboard-grid">
+            
+            <!-- Left Column (Chart, Price, Trade) -->
+            <div class="dashboard-column">
+                
+                <!-- Stock Price Overview Card -->
+                <section class="card">
+                    <div class="price-display-wrapper">
+                        <div class="price-main">
+                            <span class="stock-symbol">000660 | KOSPI</span>
+                            <div class="price-value-container">
+                                <span class="price-value trend-up" id="current-price">2,333,000</span>
+                                <span class="price-change trend-up" id="price-change">▲ 0 (0.00%)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Daily statistics inside price card -->
+                    <div class="price-stats-grid">
+                        <div class="stat-item">
+                            <span class="stat-label">최고가 (High)</span>
+                            <span class="stat-value text-up" id="stat-high">2,333,000 원</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">최저가 (Low)</span>
+                            <span class="stat-value text-down" id="stat-low">2,333,000 원</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">시작 가격 (Start)</span>
+                            <span class="stat-value" id="stat-start">2,333,000 원</span>
+                        </div>
+                    </div>
+
+                    <!-- Main Glowing Line Chart -->
+                    <div class="chart-container">
+                        <canvas id="stock-canvas" class="chart-canvas"></canvas>
+                        <div id="chart-tooltip" class="chart-tooltip"></div>
+                    </div>
+                </section>
+
+                <!-- Interactive Trading Console Card -->
+                <section class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">📈 모의 투자 매매 데스크</h2>
+                        <span class="stock-symbol">현재 주가 기준 즉시 거래</span>
+                    </div>
+                    
+                    <div class="trade-console">
+                        <!-- Buy Panel -->
+                        <div class="trade-panel">
+                            <span class="trade-panel-title" style="color: var(--color-up);">주식 매수 (BUY)</span>
+                            
+                            <div class="trade-input-group">
+                                <div class="trade-input-label">
+                                    <span>매수 비중 설정 (예수금 대비)</span>
+                                    <span id="buy-pct-text">0%</span>
+                                </div>
+                                <div class="slider-wrapper">
+                                    <input type="range" min="0" max="100" value="0" step="5" class="slider-buy" id="buy-slider">
+                                </div>
+                                <div class="trade-percentage-buttons">
+                                    <button class="btn-pct" id="btn-buy-10">10%</button>
+                                    <button class="btn-pct" id="btn-buy-25">25%</button>
+                                    <button class="btn-pct" id="btn-buy-50">50%</button>
+                                    <button class="btn-pct" id="btn-buy-max">MAX</button>
+                                </div>
+                            </div>
+
+                            <div class="trade-total-display">
+                                <span>예상 수량:</span>
+                                <span id="buy-qty-preview">0 주</span>
+                            </div>
+                            <div class="trade-total-display">
+                                <span>소요 자금:</span>
+                                <span id="buy-cost-preview" style="color: var(--color-up);">0 원</span>
+                            </div>
+
+                            <button class="btn-action btn-buy" id="btn-execute-buy" disabled>매수 주문 전송</button>
+                        </div>
+
+                        <!-- Sell Panel -->
+                        <div class="trade-panel">
+                            <span class="trade-panel-title" style="color: var(--color-down);">주식 매도 (SELL)</span>
+
+                            <div class="trade-input-group">
+                                <div class="trade-input-label">
+                                    <span>매도 비중 설정 (보유 주식 대비)</span>
+                                    <span id="sell-pct-text">0%</span>
+                                </div>
+                                <div class="slider-wrapper">
+                                    <input type="range" min="0" max="100" value="0" step="5" class="slider-sell" id="sell-slider">
+                                </div>
+                                <div class="trade-percentage-buttons">
+                                    <button class="btn-pct" id="btn-sell-10">10%</button>
+                                    <button class="btn-pct" id="btn-sell-25">25%</button>
+                                    <button class="btn-pct" id="btn-sell-50">50%</button>
+                                    <button class="btn-pct" id="btn-sell-max">MAX</button>
+                                </div>
+                            </div>
+
+                            <div class="trade-total-display">
+                                <span>예상 수량:</span>
+                                <span id="sell-qty-preview">0 주</span>
+                            </div>
+                            <div class="trade-total-display">
+                                <span>정산 금액:</span>
+                                <span id="sell-earnings-preview" style="color: var(--color-down);">0 원</span>
+                            </div>
+
+                            <button class="btn-action btn-sell" id="btn-execute-sell" disabled>매도 주문 전송</button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Right Column (Portfolio, KPIs, Scenarios) -->
+            <div class="dashboard-column">
+                
+                <!-- Portfolio Account Summary -->
+                <section class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">💼 내 가상 투자 계좌</h2>
+                        <span class="stock-symbol">투자 원금: 100,000,000 원</span>
+                    </div>
+
+                    <div class="portfolio-grid">
+                        <div class="portfolio-card" style="grid-column: span 2;">
+                            <span class="portfolio-label">총 평가 자산 (자산 총액)</span>
+                            <span class="portfolio-value" id="val-asset">100,000,000 원</span>
+                        </div>
+                        <div class="portfolio-card">
+                            <span class="portfolio-label">보유 예수금 (현금)</span>
+                            <span class="portfolio-value" id="val-cash">53,340,000 원</span>
+                        </div>
+                        <div class="portfolio-card">
+                            <span class="portfolio-label">총 평가 손익 (%)</span>
+                            <span class="portfolio-value trend-neutral" id="val-return">0 원 (0.00%)</span>
+                        </div>
+                        <div class="portfolio-card">
+                            <span class="portfolio-label">보유 주식 수량</span>
+                            <span class="portfolio-value" id="val-qty">20 주</span>
+                        </div>
+                        <div class="portfolio-card">
+                            <span class="portfolio-label">보유 주식 평단가</span>
+                            <span class="portfolio-value" id="val-avg">2,333,000 원</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Fear & Greed Index Card -->
+                <section class="card" id="sentiment-card">
+                    <div class="card-header">
+                        <h2 class="card-title">🔍 시장 투자심리 (Fear & Greed)</h2>
+                        <span class="stock-symbol">실시간 시장 감정 상태</span>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                            <span style="font-size: 0.85rem; color: var(--color-text-secondary);">현재 투자심리 지수:</span>
+                            <span id="fg-index-val" style="font-family: var(--font-display); font-size: 1.4rem; font-weight: 800;">50 (중립)</span>
+                        </div>
+                        <div class="kpi-progress-bar" style="height: 12px; background: rgba(255,255,255,0.06); border-radius: 6px; position: relative;">
+                            <!-- Grid division markers -->
+                            <div style="position: absolute; left: 25%; top: 0; bottom: 0; width: 1px; background: rgba(255,255,255,0.15);"></div>
+                            <div style="position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: rgba(255,255,255,0.25);"></div>
+                            <div style="position: absolute; left: 75%; top: 0; bottom: 0; width: 1px; background: rgba(255,255,255,0.15);"></div>
+                            <!-- Active progress bar needle/fill -->
+                            <div id="fg-index-fill" style="height: 100%; width: 50%; border-radius: 6px; transition: width var(--transition-slow), background var(--transition-normal); background: var(--color-accent);"></div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--color-text-muted); font-weight: 600;">
+                            <span style="color: var(--color-down);">극단적 공포 (0)</span>
+                            <span>중립 (50)</span>
+                            <span style="color: var(--color-up);">극단적 탐욕 (100)</span>
+                        </div>
+                        <p style="font-size: 0.8rem; color: var(--color-text-muted); line-height: 1.4; margin-top: 0.25rem;">
+                            * 시장 심리 지수는 다음 시나리오의 호재(상승) 발생 확률을 결정합니다. 지수가 높을수록 상승 베팅의 성공률이 올라갑니다.
+                        </p>
+                    </div>
+                </section>
+
+                <!-- Scenario Action Panel -->
+                <section class="card" id="scenario-panel">
+                    <div class="card-header">
+                        <h2 class="card-title">⚡ 의사결정 통제소</h2>
+                        <span class="stock-symbol">선택에 따라 주가가 변동합니다</span>
+                    </div>
+
+                    <!-- Ending Campaign trigger placeholder -->
+                    <div id="ending-trigger-container"></div>
+
+                    <!-- Active Scenario card -->
+                    <div class="scenario-section" id="scenario-active-section">
+                        <div class="scenario-card">
+                            <span class="scenario-tag" id="scenario-tag">시장 변동성</span>
+                            <h3 class="scenario-title" id="scenario-title">시나리오 불러오는 중...</h3>
+                            <p class="scenario-desc" id="scenario-desc">로딩 에러가 발생하면 새로고침을 해주십시오.</p>
+                        </div>
+
+                        <div class="propositions-list" id="propositions-list">
+                            <!-- Buttons injected by JavaScript -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Investment Decisions & History Log -->
+                <section class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">📜 타임라인 및 행동 기록</h2>
+                        <span class="stock-symbol">분기별 의사결정 이력</span>
+                    </div>
+                    
+                    <div class="history-section" id="history-log-list">
+                        <!-- List populated by game actions -->
+                    </div>
+                </section>
+
+            </div>
+
+        </main>
+    </div>
+
+    <!-- 1. Result News Flash Modal -->
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="news-flash-card">
+            <div class="news-flash-header">
+                <span class="news-tag" id="modal-news-tag">⚡ 속보</span>
+                <span style="font-size: 0.8rem; color: var(--color-text-muted);">NAVER FINANCE NEWS</span>
+            </div>
+            
+            <div class="news-flash-body">
+                <h3 class="news-headline" id="modal-headline">속보 기사 헤드라인</h3>
+                <p class="news-content" id="modal-desc">세부 결과 기사 내용 설명...</p>
+                
+                <div class="news-impact-grid" style="grid-template-columns: 1fr;">
+                    <div class="impact-badge" style="justify-content: center; font-size: 1.1rem; gap: 10px;">
+                        <span class="impact-label" style="font-weight: 500;">주가 변동률:</span>
+                        <strong class="impact-value" id="impact-stock" style="font-size: 1.25rem;">+0%</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="news-footer">
+                <button class="btn btn-primary" id="btn-close-modal">시장 모니터링 재개</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Final Ending Report Modal -->
+    <div class="modal-overlay" id="ending-overlay">
+        <div class="news-flash-card" style="border-color: var(--color-up); max-width: 600px;">
+            <div class="ending-card">
+                <div class="ending-icon" id="ending-emoji">🏆</div>
+                <h2 class="ending-title">최종 경영 평가 결과</h2>
+                <div class="ending-rank" id="ending-title">반도체 황제</div>
+                
+                <p class="news-content" id="ending-desc" style="margin: 0.5rem 0 1.5rem 0; font-size: 0.95rem;"></p>
+                
+                <div class="ending-stats">
+                    <div class="portfolio-card">
+                        <span class="portfolio-label">최종 평가 자산</span>
+                        <span class="portfolio-value" id="ending-asset" style="font-size: 1.2rem;">50,000,000 원</span>
+                    </div>
+                    <div class="portfolio-card">
+                        <span class="portfolio-label">누적 수익률</span>
+                        <span class="portfolio-value" id="ending-return" style="font-size: 1.2rem;">+0.0%</span>
+                    </div>
+                </div>
+
+                <button class="btn btn-action btn-buy" id="btn-ending-restart" style="width: auto; padding: 0.85rem 3rem; margin-top: 1rem;">
+                    🎮 새로운 임기 시작하기 (재시작)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification System -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="scenarios.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
